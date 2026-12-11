@@ -1,0 +1,93 @@
+#include "generated/kconfig.h"
+
+/* from linker.ld:
+ * __bss_start
+ * __bss_end
+ * __stack_top
+ */
+
+/* from generated/kconfig.h:
+ * CONFIG_RV_M_MODE
+ */
+
+.section .text.boot
+.global _start
+
+/* assumed context:
+ * a0 : hartid
+ * a1 : DTB address
+ * satp = 0
+ */
+
+.extern setup
+
+/* CPU can enter here in M Mode or S Mode.
+ * Specified as CONFIG_RV_M_MODE macro.
+ */
+
+_start:
+        bnez a0, .Lsecondary_halt
+
+#ifdef CONFIG_RV_M_MODE
+        /* prevent interrupt while booting */
+        csrw mie, zero
+        csrw mip, zero
+#endif
+
+        la sp, __stack_top
+        
+        la t0, __bss_start
+        la t1, __bss_end
+
+.Lbss_init:
+        bgeu t0, t1, .Lbss_init_done
+        sw zero, 0(t0)
+        addi t0, t0, 4
+        j .Lbss_init
+        
+.Lbss_init_done:
+        /* End State: 
+         * Core is in S-Mode
+         * PMP is set
+         * M-Mode Interrupts/Exceptions are delegated to S-Mode
+         * 
+         * All is satisfied if already in S-Mode
+         */
+#ifdef CONFIG_RV_M_MODE
+        /* For unexpected M-Mode Exception */
+        la t0, .Lm_trap_halt
+        csrw mtvec, t0
+
+        /* Delegate M-Mode Interrupts/Exceptions */
+        li t0, 0xffff
+        csrw medeleg, t0
+        csrw mideleg, t0
+
+        /* PMP set */
+        li t0, 0xffffffff
+        csrw pmpaddr0, t0
+        li t0, 0x1f
+        csrw pmpcfg0, t0
+
+        /* mstatus.MPP = 01 */
+        csrr t0, mstatus
+        li t1, ~(3 << 11)
+        and t0, t0, t1
+        li t1, (1 << 11)
+        or t0, t0, t1
+        csrw mstatus, t0
+
+        /* mret to setup as S-Mode */
+        la t0, setup
+        csrw mepc, t0
+        mret
+#endif /* CONFIG_RV_M_MODE */  
+        call setup /* defined in arch/riscv32/setup.c */
+
+.align 2
+.Lm_trap_halt:
+        wfi
+        j .Lm_trap_halt
+.Lsecondary_halt:
+        wfi
+        j .Lsecondary_halt
