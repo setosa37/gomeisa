@@ -1,6 +1,6 @@
 #include "generated/kconfig.h"
 
-/* from linker.ld:
+/* from arch/riscv32/linker.lds:
  * __bss_start
  * __bss_end
  * __stack_top

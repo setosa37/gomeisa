@@ -1,20 +1,95 @@
 #include "arch/boot.h"
+#include "kernel/printk.h"
+#include "gomeisa/init.h"
+#include "gomeisa/types.h"
 
 /* from arch/boot.h:
  * boot_cpu_id
- * dtb_early_pa
+ * firmware_info_pa
+ */
+
+/* from kernel/printk.h:
+ * printk_init()
+ * printk()
+ * console_register()
+ * console_early_init()
+ * console_init()
+ */
+
+/* from gomeisa/init.h:
+ * initcall_t
+ */
+
+/* from gomeisa/types.h:
+ * paddr_t
  */
 
 /* assumed context:
- * boot_cpu_id, dtb_early_pa are set
+ * boot_cpu_id, firmware_info_pa are set
  */
+
+/* STUB */
+static void cmdline_parse_early(void) {}
+
+/* STUB */
+#include "gomeisa/device.h"
+
+/* STUB */
+static struct device_resource early_uart_res[] =
+ {
+  {
+   .start = 0x10000000,
+   .end = 0x10000000 + 0x100 - 1,
+   .flags = DEVICE_IORESOURCE_MEM,
+  }
+ };
+
+/* STUB */
+static struct device early_uart_dev =
+ {
+  .name = "ns16550a",
+  .num_resources = 1,
+  .resource = early_uart_res,
+ };
+
+/* STUB */
+static void firmware_parse_early(void)
+{
+ device_register(&early_uart_dev);
+}
+
+/* defined in arch/ * /linker.lds.S */
+extern initcall_t __initcall_start[];
+extern initcall_t __initcall_end[];
+
+/* defined in arch/ * /setup.c */
+extern uint32_t boot_cpu_id;
+extern paddr_t firmware_info_pa;
+
+void do_early_initcalls(void)
+{
+ for (initcall_t *fn = __initcall_start; fn < __initcall_end; fn++) { (*fn)(); }
+}
 
 /* Called by arch/ * /setup.c */
 void kmain(void)
 {
-  /* STUB */
-  while(1)
-  {
-    __asm__ volatile("wfi");
-  }
+  printk_init();
+  printk("Hello, World!\n");
+
+  do_early_initcalls(); /* defined in kernel/device.c */
+
+  cmdline_parse_early();
+  firmware_parse_early();
+
+  console_early_init();
+
+  printk("\n Gomeisa \n");
+  printk(" Boot CPU id : %u\n ", boot_cpu_id);
+
+  printk("[TEST] RV32 S-Mode ecall\n");
+  __asm__ volatile("ecall");
+  printk("[TEST] Returned from ecall trap! \n");
+
+  while (1) { __asm__ volatile("wfi"); }
 }

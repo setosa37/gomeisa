@@ -43,4 +43,11 @@ SECTIONS
         . = ALIGN(16);
         . += CONFIG_KERNEL_STACK_SIZE;
         __stack_top = .;
+
+        .initcall : ALIGN(4) {
+                __initcall_start = .;
+                KEEP(*(.initcall1.init))
+                KEEP(*(.initcall6.init))
+                __initcall_end = .;
+        }
 }

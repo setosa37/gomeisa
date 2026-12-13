@@ -1,5 +1,5 @@
-#ifndef ARCH_RISCV32_TRAP_H
-#define ARCH_RISCV32_TRAP_H
+#ifndef _ARCH_RISCV32_TRAP_H
+#define _ARCH_RISCV32_TRAP_H
 
 #include <stdint.h>
 
@@ -48,4 +48,4 @@ struct trap_frame {
 void trap_entry(void);
 void trap_handler(struct trap_frame *tf);
 
-#endif /* ARCH_RISCV32_TRAP_H */
+#endif /* _ARCH_RISCV32_TRAP_H */

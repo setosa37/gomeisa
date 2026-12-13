@@ -1,9 +1,9 @@
-#include "types.h"
+#include "gomeisa/types.h"
 #include "arch/boot.h"
 
 /* from arch/boot.h:
  * boot_cpu_id
- * dtb_early_pa
+ * firmware_info_pa
  *
  * to assign them global so kernel/main.c can use
  */
@@ -16,14 +16,14 @@
 
 /* Assign them in .data section */
 uint32_t boot_cpu_id = UINT32_MAX;
-paddr_t dtb_early_pa = 0xdeadbeef;
+paddr_t firmware_info_pa = 0xdeadbeef;
 
 extern void kmain(void); /* defined in kernel/main.c */
 extern void trap_entry(void); /* defined in arch/riscv32/trap.S */
 
 /* End State:
  * S-Mode Trap Handler is set
- * boot_cpu_id and dtb_early_pa is set
+ * boot_cpu_id and firmware_info_pa is set
  * sie, sip are 0
  */
 
@@ -31,7 +31,7 @@ extern void trap_entry(void); /* defined in arch/riscv32/trap.S */
 void setup(uint32_t hartid, paddr_t dtb_pa)
 {
   boot_cpu_id = hartid;
-  dtb_early_pa = dtb_pa;
+  firmware_info_pa = dtb_pa;
 
   __asm__ volatile("csrw sie, zero");
   __asm__ volatile("csrw sip, zero");

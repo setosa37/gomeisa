@@ -1,9 +1,10 @@
-#ifndef ARCH_BOOT_H
-#define ARCH_BOOT_H
+#ifndef _ARCH_BOOT_H
+#define _ARCH_BOOT_H
 
-#include "types.h"
+#include "gomeisa/types.h"
 
+/* defined in arch/ * /setup.c, used in kernel/kmain.c */
 extern uint32_t boot_cpu_id;
-extern paddr_t dtb_early_pa;
+extern paddr_t firmware_info_pa;
 
-#endif /* ARCH_BOOT_H */
+#endif /* _ARCH_BOOT_H */
