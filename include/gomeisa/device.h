@@ -14,6 +14,7 @@
 
 #define DEVICE_IORESOURCE_MEM 1
 #define DEVICE_IORESOURCE_IRQ 2
+#define DEVICE_IORESOURCE_PIO 4
 
 struct device;
 struct device_driver;

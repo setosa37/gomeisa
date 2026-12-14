@@ -1,6 +1,10 @@
 #include "gomeisa/types.h"
 #include "arch/boot.h"
 
+/* from gomeisa/types.h:
+ * paddr_t
+ */
+
 /* from arch/boot.h:
  * boot_cpu_id
  * firmware_info_pa

@@ -26,6 +26,7 @@
 
 /* assumed context:
  * boot_cpu_id, firmware_info_pa are set
+ * interrupt is disabled
  */
 
 /* STUB */
@@ -38,9 +39,15 @@ static void cmdline_parse_early(void) {}
 static struct device_resource early_uart_res[] =
  {
   {
+#ifdef ARCH_RV32
    .start = 0x10000000,
    .end = 0x10000000 + 0x100 - 1,
    .flags = DEVICE_IORESOURCE_MEM,
+#else
+   .start = 0x3F8,
+   .end = 0x3FF,
+   .flags = DEVICE_IORESOURCE_IO,
+#endif
   }
  };
 
@@ -86,10 +93,10 @@ void kmain(void)
 
   printk("\n Gomeisa \n");
   printk(" Boot CPU id : %u\n ", boot_cpu_id);
-
+#ifdef ARCH_RV32
   printk("[TEST] RV32 S-Mode ecall\n");
   __asm__ volatile("ecall");
   printk("[TEST] Returned from ecall trap! \n");
-
+#endif
   while (1) { __asm__ volatile("wfi"); }
 }

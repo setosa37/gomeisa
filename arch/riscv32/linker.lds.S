@@ -4,7 +4,7 @@
  * CONFIG_*
  */
 
-/* This code generates linker.ld in compile time. */
+/* This code generates linker.lds in compile time. */
 OUTPUT_ARCH(riscv)
 ENTRY(_start)
 

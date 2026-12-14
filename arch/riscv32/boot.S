@@ -19,7 +19,7 @@
  * satp = 0
  */
 
-.extern setup
+.extern setup /* defined in arch/riscv32/setup.c */
 
 /* CPU can enter here in M Mode or S Mode.
  * Specified as CONFIG_RV_M_MODE macro.
