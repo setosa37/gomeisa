@@ -16,7 +16,6 @@
 /* assumed context:
  * a0 : hartid
  * a1 : DTB address
- * satp = 0
  */
 
 .extern setup /* defined in arch/riscv32/setup.c */
@@ -27,6 +26,10 @@
 
 _start:
         bnez a0, .Lsecondary_halt
+
+        /* disable MMU */
+        csrw satp, zero
+        sfence.vma zero, zero
 
 #ifdef CONFIG_RV_M_MODE
         /* prevent interrupt while booting */

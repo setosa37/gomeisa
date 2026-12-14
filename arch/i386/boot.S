@@ -22,8 +22,9 @@
 .extern setup /* defined in arch/i386/setup.c */
 
 /* assumed context:
- * only this core is awake (by multiboot)
- * core is in Ring 0 Protected Mode (by multiboot)
+ * only this core is awake (by multiboot1)
+ * core is in Ring 0 Protected Mode (by multiboot1)
+ * MMU is off (by multiboot1)
  * %eax is multiboot magic
  * %ebx is firmware_info_pa
  */
