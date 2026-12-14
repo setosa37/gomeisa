@@ -21,6 +21,12 @@
  * boot_cpu_id and firmware_info_pa is set
  */
 
+/* Assign in .data section */
+uint32_t boot_cpu_id = UINT32_MAX;
+paddr_t firmware_info_pa = 0xdeadbeef;
+
+extern void kmain(void); /* defined in kernel/main.c */
+
 /* Called by arch/i386/boot.S with magic, mbi_pa */
 void setup(uint32_t magic, paddr_t mbi_pa)
 {

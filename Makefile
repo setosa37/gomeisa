@@ -1,10 +1,12 @@
+
+# Arguments are managed by build.py helper script
+
 MAJOR_VERSION = 0
 MINOR_VERSION = 0
 PATCH_VERSION = 0
 PRE_RELEASE = alpha1
-KERNEL_NAME = kernel-$(MAJOR_VERSION).$(MINOR_VERSION).$(PATCH_VERSION)$(if $(PRE_RELEASE),-$(PRE_RELEASE))
+KERNEL_NAME = gomeisa-$(MAJOR_VERSION).$(MINOR_VERSION).$(PATCH_VERSION)$(if $(PRE_RELEASE),-$(PRE_RELEASE))
 
-# TODO: make DEFINES configuration more comfortable
 CONFIGS ?= \
 	ARCH_RV32 \
 	CONFIG_PHYS_RAM_BASE=0x80000000 \
@@ -13,9 +15,7 @@ CONFIGS ?= \
 	CONFIG_RV_M_MODE
 
 ARCH ?= riscv32
-# TODO: make CROSS_COMPILE configuration more comfortable
 CROSS_COMPILE ?= riscv64-elf-
-# TODO: make QEMU configuration more comfortable
 QEMU ?= qemu-system-$(ARCH)
 CC := $(CROSS_COMPILE)gcc
 CPP := $(CROSS_COMPILE)cpp
@@ -48,8 +48,6 @@ WNO_FLAGS := $(if $(filter 1,$(WNO_UNUSED)),-Wno-unused-function -Wno-unused-par
 
 INCLUDEFLAGS := -Iinclude -Iarch/$(ARCH)/include -I$(OUTPUT_DIR)/include -include $(KCONFIG_H)
 CPPFLAGS := $(INCLUDEFLAGS) -MMD -MP
-# TODO: make ARCHFLAGS, CFLAGS, LDMACHINE, QEMUFLAGS configuration more comfortable
-# TODO: make RISC-V ARCHFLAGS don't force m option
 ARCHFLAGS ?= -march=rv32imac_zicsr_zifencei -mabi=ilp32
 LDMACHINE ?= elf32lriscv
 CFLAGS ?= -fno-pic

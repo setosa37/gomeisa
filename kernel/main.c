@@ -46,7 +46,7 @@ static struct device_resource early_uart_res[] =
 #else
    .start = 0x3F8,
    .end = 0x3FF,
-   .flags = DEVICE_IORESOURCE_IO,
+   .flags = DEVICE_IORESOURCE_PIO,
 #endif
   }
  };
@@ -97,6 +97,8 @@ void kmain(void)
   printk("[TEST] RV32 S-Mode ecall\n");
   __asm__ volatile("ecall");
   printk("[TEST] Returned from ecall trap! \n");
-#endif
   while (1) { __asm__ volatile("wfi"); }
+#else
+  while (1) { __asm__ volatile("hlt"); }
+#endif
 }

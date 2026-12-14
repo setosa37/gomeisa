@@ -26,7 +26,7 @@ static inline uint8_t ioread8(vaddr_t addr)
   #if ARCH_HAS_PIO
   if (addr >= PIO_RESERVED_BASE && addr < PIO_RESERVED_END)
   {
-    return inb((uint16_t)(addr - PIO_PRESERVED_BASE));
+    return inb((uint16_t)(addr - PIO_RESERVED_BASE));
   }
   #endif
   return _readb(addr);
@@ -37,7 +37,7 @@ static inline void iowrite8(vaddr_t addr, uint8_t val)
   #if ARCH_HAS_PIO
   if (addr >= PIO_RESERVED_BASE && addr < PIO_RESERVED_END)
   {
-    outb((uint16_t)(addr - PIO_PRESERVED_BASE), val);
+    outb((uint16_t)(addr - PIO_RESERVED_BASE), val);
     return;
   }
   #endif
