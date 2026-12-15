@@ -32,8 +32,8 @@ _start:
         csrr a0, mhartid
         /* TODO: support M-mode dtb linking */
 #endif
-        li a0, CONFIG_RV_BOOT_HARTID
-        bnez a0, .Lsecondary_halt
+        li t0, CONFIG_RV_BOOT_HARTID
+        bne a0, t0, .Lsecondary_halt
 
 #ifdef CONFIG_RV_M_MODE
         /* prevent interrupt while booting */
