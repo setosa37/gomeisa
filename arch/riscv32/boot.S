@@ -8,6 +8,7 @@
 
 /* from generated/kconfig.h:
  * CONFIG_RV_M_MODE
+ * CONFIG_RV_BOOT_HARTID
  */
 
 .section .text.boot
@@ -16,6 +17,7 @@
 /* assumed context:
  * a0 : hartid
  * a1 : DTB address
+ * MMU is off (satp = 0)
  */
 
 .extern setup /* defined in arch/riscv32/setup.c */
@@ -25,11 +27,13 @@
  */
 
 _start:
+#ifdef CONFIG_RV_M_MODE
+        /* a0=hartid is not ensured in Bare metal booting. */
+        csrr a0, mhartid
+        /* TODO: support M-mode dtb linking */
+#endif
+        li a0, CONFIG_RV_BOOT_HARTID
         bnez a0, .Lsecondary_halt
-
-        /* disable MMU */
-        csrw satp, zero
-        sfence.vma zero, zero
 
 #ifdef CONFIG_RV_M_MODE
         /* prevent interrupt while booting */
@@ -72,9 +76,9 @@ _start:
         li t0, 0x1f
         csrw pmpcfg0, t0
 
-        /* mstatus.MPP = 01 */
+        /* mstatus.MPP = 01, MIE = 0, MPIE = 0 */
         csrr t0, mstatus
-        li t1, ~(3 << 11)
+        li t1, ~((3 << 11) | (1 << 7) | (1 << 3))
         and t0, t0, t1
         li t1, (1 << 11)
         or t0, t0, t1
@@ -84,8 +88,9 @@ _start:
         la t0, setup
         csrw mepc, t0
         mret
-#endif /* CONFIG_RV_M_MODE */  
+#else /* CONFIG_RV_M_MODE */  
         call setup /* defined in arch/riscv32/setup.c */
+#endif /* CONFIG_RV_M_MODE */
 
 .align 2
 .Lm_trap_halt:

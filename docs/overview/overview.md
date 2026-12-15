@@ -4,10 +4,12 @@ Gomeisa 커널 소스는 arch, drivers, kernel, include, lib, fs, hw로 구성�
 
 ## arch
 아키텍처에 의존하는 코드를 담는 디렉토리입니다.
+
 부팅 이후 kmain()까지의 어셈블리 코드, 트랩 처리 등을 아키텍처별로 담고 있습니다.
 
 ## drivers
 장치 드라이버를 담는 디렉토리입니다.
+
 장치 드라이버를 종류별로 디렉토리에 분류해 관리합니다.
 
 ## kernel

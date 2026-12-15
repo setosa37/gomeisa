@@ -7,8 +7,8 @@
         "ARCHFLAGS" : "-march=rv32imac_zicsr_zifencei -mabi=ilp32",
         "LDMACHINE" : "elf32lriscv",
         "CFLAGS" : "-fno-pic",
-        "QEMUFLAGS" : "virt -m 128M -nographic -bios none -kernel",
-        "CONFIGS" : "ARCH_RV32 CONFIG_PHYS_RAM_BASE=0x80000000 CONFIG_UART_BASE=0x10000000 CONFIG_KERNEL_STACK_SIZE=0x4000 CONFIG_RV_M_MODE"
+        "QEMUFLAGS" : "virt -m 128M -nographic -kernel",
+        "CONFIGS" : "ARCH_RV32 CONFIG_PHYS_RAM_BASE=0x80000000 CONFIG_UART_BASE=0x10000000 CONFIG_KERNEL_STACK_SIZE=0x4000 CONFIG_RV_BOOT_HARTID=0"
     },
     "i386" :
     {

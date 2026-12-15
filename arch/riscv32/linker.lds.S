@@ -9,10 +9,18 @@ OUTPUT_ARCH(riscv)
 ENTRY(_start)
 
 #ifndef CONFIG_MMU
+ 
+#ifdef CONFIG_RV_M_MODE
 #define LOAD_OFFSET CONFIG_PHYS_RAM_BASE
-#endif
+#else /* CONFIG_RV_M_MODE */
+#define LOAD_OFFSET (CONFIG_PHYS_RAM_BASE+0x400000)
+#endif /* CONFIG_RV_M_MODE */
+
+#else /* CONFIG_MMU */
 
 /* TODO: support MMU */
+
+#endif /* CONFIG_MMU */
 
 SECTIONS
 {
