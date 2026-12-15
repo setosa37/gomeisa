@@ -26,3 +26,6 @@ Makefile과 build.py 헬퍼 스크립트를 사용할 수 있으며, build.py �
 Makefile을 통한 빌드 및 실행에는 해당 아키텍처에 맞는 gcc와 qemu가 요구됩니다.
 
 ## 더 둘러보기
+당신의 목적은 무엇인가요?
+
+[Gomeisa 커널의 개발 과정을 보고 싶습니다.](/docs/decision-record/)
