@@ -10,10 +10,11 @@ isr_common:
         /* GDT setting
          * 0x10 is GDT Kernel Data Section Selector
          */
-        movw $0x10, %ds
-        movw $0x10, %es
-        movw $0x10, %fs
-        movw $0x10, %gs
+        movw $0x10, %ax
+        movw %ax, %ds
+        movw %ax, %es
+        movw %ax, %fs
+        movw %ax, %gs
 
         /* Stack Alignment :D */
         movl %esp, %ebx
@@ -53,33 +54,40 @@ isr_\num:
         jmp isr_common
 .endm
 
+.altmacro
 
 /* ISR generator */
 .macro ISR_AUTO num
-.if (\num == 8) || (\num == 10) || (\num == 11) || (\num == 12) || \
-    (\num == 13) || (\num == 14) || (\num == 17) || (\num == 21)
-    ISR_ERR \num
+.if (\num == 8) || (\num == 10) || (\num == 11) || (\num == 12) || (\num == 13) || (\num == 14) || (\num == 17) || (\num == 21)
+            ISR_ERR \num
 .else
-    ISR_NOERR \num
+        ISR_NOERR \num
 .endif
 .endm
 
 .section .text
 .set i, 0
 .rept 256
-    ISR_AUTO \i
-    .set i, i + 1
+        ISR_AUTO %i
+        .set i, i + 1
 .endr
 
 /* make isr table */
 .section .rodata
+
+.macro MAKE_ISR_TABLE i
+        .long isr_\i
+.endm
+
 .global isr_table
 isr_table:
 .set i, 0
 .rept 256
-    .long isr_\i
-    .set i, i + 1
+        MAKE_ISR_TABLE %i
+        .set i, i + 1
 .endr
+
+.noaltmacro
 
 /* explicit end .rodata section */
 .section .text

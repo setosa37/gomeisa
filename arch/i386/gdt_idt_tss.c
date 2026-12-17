@@ -83,7 +83,7 @@ void tss_init(vaddr_t kernel_esp)
     }
 }
 
-inline void gdt_gate(uint16_t core_id, uint16_t idx, uint8_t access, uint8_t granularity, uint16_t limit_low, uint32_t base)
+static inline void gdt_gate(uint16_t core_id, uint16_t idx, uint8_t access, uint8_t granularity, uint16_t limit_low, uint32_t base)
 {
     gdt[core_id][idx].limit_low = limit_low;
     gdt[core_id][idx].base_low = base & 0xFFFF;
@@ -122,7 +122,9 @@ void gdt_load(uint16_t core_id)
         "mov %%ax, %%fs\n\t"
         "mov %%ax, %%gs\n\t"
         "mov %%ax, %%ss\n\t"
-        "ljmp $%2, $1f\n\t"
+        "pushl %2\n\t"
+        "pushl $1f\n\t"
+        "lret\n\t"
         "1:\n\t"
         :
         : "r"(&gdtr), "i"(GDT_KERNEL_DS), "i"(GDT_KERNEL_CS)
@@ -137,7 +139,7 @@ static inline void tss_set_esp(uint16_t core_id, vaddr_t kernel_esp)
     tss[core_id].esp0 = (uint32_t)kernel_esp;
 }
 
-inline void idt_gate(uint8_t idx, uint16_t selector, vaddr_t handler, uint8_t type_attr)
+static inline void idt_gate(uint8_t idx, uint16_t selector, vaddr_t handler, uint8_t type_attr)
 {
     idt[idx].offset_low = (uint32_t)handler & 0xFFFF;
     idt[idx].selector = selector;
@@ -148,7 +150,7 @@ inline void idt_gate(uint8_t idx, uint16_t selector, vaddr_t handler, uint8_t ty
 
 extern uint32_t isr_table[256]; /* defined in arch/i386/isr.S */
 
-static void idt_init(void)
+void idt_init(void)
 {
     for (uint16_t i = 0; i < 256; i++)
     {
