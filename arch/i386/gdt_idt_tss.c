@@ -154,7 +154,7 @@ void idt_init(void)
 {
     for (uint16_t i = 0; i < 256; i++)
     {
-        idt_gate(i, GDT_KERNEL_CS, (vaddr_t)isr_table[i], 0x8E);
+        idt_gate((uint8_t)i, GDT_KERNEL_CS, (vaddr_t)isr_table[i], 0x8E);
     }
 
     struct idt_ptr idtr;

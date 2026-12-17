@@ -27,10 +27,10 @@ isr_common:
         /* %ebx should be preserved by i386 ABI */
         movl %ebx, %esp
 
-        popl %gs
-        popl %fs
-        popl %es
-        popl %ds
+        popw %gs
+        popw %fs
+        popw %es
+        popw %ds
         popal
 
         addl $8, %esp

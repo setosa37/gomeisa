@@ -96,9 +96,12 @@ void kmain(void)
 #ifdef ARCH_RV32
   printk("[TEST] RV32 S-Mode ecall\n");
   __asm__ volatile("ecall");
-  printk("[TEST] Returned from ecall trap! \n");
+  printk("[TEST] Returned from ecall trap! :D\n");
   while (1) { __asm__ volatile("wfi"); }
 #else
-  while (1) { __asm__ volatile("hlt"); }
+  printk("[TEST] i386 Breakpoint Trap\n");
+  __asm__ volatile("int $3");
+  printk("[TEST] Returned from Breakpoint Trap! :D\n");
+  while (1) { __asm__ volatile("cli; hlt"); }
 #endif
 }
