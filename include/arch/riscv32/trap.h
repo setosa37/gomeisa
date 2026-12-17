@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 struct trap_frame {
-    /* x1 ~ x31 */
+    /* x1 - x31 */
     uint32_t ra;   /* x1  : offset 0   */
     uint32_t sp;   /* x2  : offset 4   */
     uint32_t gp;   /* x3  : offset 8   */
@@ -44,8 +44,5 @@ struct trap_frame {
     uint32_t scause;  /* offset 136 */
     uint32_t _pad;    /* offset 140 (For 16 byte padding) */
 };
-
-void trap_entry(void);
-void trap_handler(struct trap_frame *tf);
 
 #endif /* _ARCH_RISCV32_TRAP_H */

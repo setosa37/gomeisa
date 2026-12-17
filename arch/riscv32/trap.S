@@ -42,26 +42,26 @@ trap_entry:
 
     /* sp */
     addi t0, sp, 144
-    sw t0,   4(sp)
+    sw t0, 4(sp)
 
     /* S-mode CSR  */
     csrr t0, sstatus
-    sw t0,   124(sp)
+    sw t0, 124(sp)
     csrr t0, sepc
-    sw t0,   128(sp)
+    sw t0, 128(sp)
     csrr t0, stval
-    sw t0,   132(sp)
+    sw t0, 132(sp)
     csrr t0, scause
-    sw t0,   136(sp)
+    sw t0, 136(sp)
 
     /* void trap_handler(struct trap_frame *tf) */
     mv a0, sp
     call trap_handler /* defined in arch/riscv32/trap.c */
 
     /* sstatus, sepc restore */
-    lw t0,   124(sp)
+    lw t0, 124(sp)
     csrw sstatus, t0
-    lw t0,   128(sp)
+    lw t0, 128(sp)
     csrw sepc, t0
 
     /* register restore */
