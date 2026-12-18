@@ -67,7 +67,7 @@ static void firmware_parse_early(void)
 
 /* defined in arch/ARCH/linker.lds.S */
 extern initcall_t __initcall_start[];
-extern initcall_t __initcall_end[];
+extern initcall_t __initcall1_end[];
 
 /* defined in arch/ARCH/setup.c */
 extern uint32_t boot_cpu_id;
@@ -75,7 +75,7 @@ extern paddr_t firmware_info_pa;
 
 void do_early_initcalls(void)
 {
- for (initcall_t *fn = __initcall_start; fn < __initcall_end; fn++) { (*fn)(); }
+ for (initcall_t *fn = __initcall_start; fn < __initcall1_end; fn++) { (*fn)(); }
 }
 
 /* Called by arch/ARCH/setup.c */
@@ -94,9 +94,9 @@ void kmain(void)
   printk("\n Gomeisa \n");
   printk(" Boot CPU id : %u\n ", boot_cpu_id);
 #ifdef ARCH_RV32
-  printk("[TEST] RV32 S-Mode ecall\n");
-  __asm__ volatile("ecall");
-  printk("[TEST] Returned from ecall trap! :D\n");
+  printk("[TEST] RV32 illegal instruction\n");
+  __asm__ volatile(".word 0x00000000");
+  printk("[TEST] Returned from trap! :D\n");
   while (1) { __asm__ volatile("wfi"); }
 #else
   printk("[TEST] i386 Breakpoint Trap\n");

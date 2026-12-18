@@ -35,6 +35,7 @@ SECTIONS
         .initcall : ALIGN(4) {
                 __initcall_start = .;
                 KEEP(*(.initcall1.init))
+                __initcall1_end = .;
                 KEEP(*(.initcall6.init))
                 __initcall_end = .;
         }

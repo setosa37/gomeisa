@@ -9,8 +9,10 @@
 #define SCAUSE_CODE_MASK (~SCAUSE_INTERRUPT_MASK)
 
 /* S-mode Exception Code */
+#define EXC_ILLEGAL_INSTRUCTION 2
 #define EXC_ECALL_FROM_U 8
 #define EXC_ECALL_FROM_S 9
+#define EXC_LOAD_PAGE_FAULT 13
 
 /* S-mode Interrupt Code */
 #define IRQ_S_SOFT 1
@@ -44,8 +46,10 @@ void trap_handler(struct trap_frame *tf)
         case EXC_ECALL_FROM_S:
         case EXC_ECALL_FROM_U:
             tf->sepc += 4;
-            /* STUB: for test ecall jump */
-            while (1) { __asm__ volatile("wfi"); }
+            break;
+        case EXC_ILLEGAL_INSTRUCTION:
+            /* STUB: for test */
+            tf->sepc += 4;
             break;
         default:
             /* TODO: Panic here */
