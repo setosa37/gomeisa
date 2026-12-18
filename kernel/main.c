@@ -82,7 +82,9 @@ void do_early_initcalls(void)
 void kmain(void)
 {
   printk_init();
-  printk("Hello, World!\n");
+  printk("\n Gomeisa\n");
+  printk(" Boot CPU id : %u\n", boot_cpu_id);
+  printk(" Firmware Info Physical Address : %x\n\n", firmware_info_pa);
 
   do_early_initcalls();
 
@@ -90,9 +92,6 @@ void kmain(void)
   firmware_parse_early();
 
   console_early_init();
-
-  printk("\n Gomeisa \n");
-  printk(" Boot CPU id : %u\n ", boot_cpu_id);
 #ifdef ARCH_RV32
   printk("[TEST] RV32 illegal instruction\n");
   __asm__ volatile(".word 0x00000000");

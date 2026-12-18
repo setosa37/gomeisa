@@ -36,6 +36,13 @@ _start:
         /* stack initialize */
         movl $__stack_top, %esp
         xorl %ebp, %ebp
+        
+        /* Stack Alignment :D */
+        andl $-16, %esp
+        subl $8, %esp
+
+        pushl %ebx
+        pushl %eax
 
         /* rep stosl:
          * start at edi, for ecx times, store dword eax to edi
@@ -46,13 +53,6 @@ _start:
         shrl $2, %ecx
         xorl %eax, %eax
         rep stosl
-
-        /* Stack Alignment :D */
-        andl $-16, %esp
-        subl $8, %esp
-
-        pushl %ebx
-        pushl %eax
 
         call setup /* defined in arch/i386/setup.c */
 halt:
