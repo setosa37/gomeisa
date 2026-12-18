@@ -30,15 +30,13 @@
  */
 
 _start:
-        cli /* Interrupt mask */
+        cli /* prevent interrupt while booting */
+        cld /* for rep */
 
         /* stack initialize */
         movl $__stack_top, %esp
         xorl %ebp, %ebp
 
-        pushl %ebx /* firmware_info_pa */
-        pushl %eax /* multiboot magic : 0x2BADB002 */
-        
         /* rep stosl:
          * start at edi, for ecx times, store dword eax to edi
          */
@@ -48,6 +46,13 @@ _start:
         shrl $2, %ecx
         xorl %eax, %eax
         rep stosl
+
+        /* Stack Alignment :D */
+        andl $-16, %esp
+        subl $8, %esp
+
+        pushl %ebx
+        pushl %eax
 
         call setup /* defined in arch/i386/setup.c */
 halt:

@@ -18,7 +18,7 @@
  * Core is S-Mode
  */
 
-/* Assign them in .data section */
+/* Sentinel; Detect invalid values */
 uint32_t boot_cpu_id = UINT32_MAX;
 paddr_t firmware_info_pa = 0xdeadbeef;
 

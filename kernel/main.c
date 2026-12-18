@@ -65,11 +65,11 @@ static void firmware_parse_early(void)
  device_register(&early_uart_dev);
 }
 
-/* defined in arch/ * /linker.lds.S */
+/* defined in arch/ARCH/linker.lds.S */
 extern initcall_t __initcall_start[];
 extern initcall_t __initcall_end[];
 
-/* defined in arch/ * /setup.c */
+/* defined in arch/ARCH/setup.c */
 extern uint32_t boot_cpu_id;
 extern paddr_t firmware_info_pa;
 
@@ -78,13 +78,13 @@ void do_early_initcalls(void)
  for (initcall_t *fn = __initcall_start; fn < __initcall_end; fn++) { (*fn)(); }
 }
 
-/* Called by arch/ * /setup.c */
+/* Called by arch/ARCH/setup.c */
 void kmain(void)
 {
   printk_init();
   printk("Hello, World!\n");
 
-  do_early_initcalls(); /* defined in kernel/device.c */
+  do_early_initcalls();
 
   cmdline_parse_early();
   firmware_parse_early();

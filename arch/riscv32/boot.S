@@ -31,6 +31,7 @@ _start:
         /* a0=hartid is not ensured in Bare metal booting. */
         csrr a0, mhartid
         /* TODO: support M-mode dtb linking */
+        j .Lm_trap_halt
 #endif
         li t0, CONFIG_RV_BOOT_HARTID
         bne a0, t0, .Lsecondary_halt

@@ -44,6 +44,8 @@ void trap_handler(struct trap_frame *tf)
         case EXC_ECALL_FROM_S:
         case EXC_ECALL_FROM_U:
             tf->sepc += 4;
+            /* STUB: for test ecall jump */
+            while (1) { __asm__ volatile("wfi"); }
             break;
         default:
             /* TODO: Panic here */

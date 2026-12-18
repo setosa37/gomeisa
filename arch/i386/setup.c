@@ -30,7 +30,7 @@
  * boot_cpu_id and firmware_info_pa is set
  */
 
-/* Assign in .data section */
+/* Sentinel; Detect invalid values */
 uint32_t boot_cpu_id = UINT32_MAX;
 paddr_t firmware_info_pa = 0xdeadbeef;
 
@@ -44,7 +44,12 @@ void setup(uint32_t magic, paddr_t mbi_pa)
   {
     firmware_info_pa = mbi_pa;
   }
-  boot_cpu_id = 0; /* by multiboot */
+  else
+  {
+    /* TODO: Panic here */
+    while (1) { __asm__ volatile("cli; hlt"); }
+  }
+  boot_cpu_id = 0;
 
   tss_init((vaddr_t)__stack_top);
   gdt_init((uint16_t)boot_cpu_id);
