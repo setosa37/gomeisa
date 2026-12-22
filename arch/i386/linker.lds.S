@@ -34,15 +34,24 @@ SECTIONS
                 *(.data .data.*)
         }
         
-        .initcall : ALIGN(4) {
+        .init : ALIGN(0x1000) {
+                __init_start = .;
+
+                __initparam_start = .;
+                KEEP(*(.init.initparam1))
+                __initparam1_end = .;
+                KEEP(*(.init.initparam6))
+                __initparam6_end = .;
+
                 __initcall_start = .;
-                KEEP(*(.initcall1.init))
+                KEEP(*(.init.initcall1))
                 __initcall1_end = .;
-                KEEP(*(.initcall6.init))
+                KEEP(*(.init.initcall6))
                 __initcall_end = .;
         }
+        . = ALIGN(0x1000);
+        __init_end = .;
 
-        . = ALIGN(16);
         __bss_start = .;
         .bss : {
                 *(.bss .bss.*)

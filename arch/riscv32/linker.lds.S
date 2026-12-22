@@ -32,14 +32,6 @@ SECTIONS
                 *(.text .text.*)
         }
         
-        .initcall : ALIGN(4) {
-                __initcall_start = .;
-                KEEP(*(.initcall1.init))
-                __initcall1_end = .;
-                KEEP(*(.initcall6.init))
-                __initcall_end = .;
-        }
-
         .rodata : {
                 *(.rodata .rodata.*)
         }
@@ -48,7 +40,25 @@ SECTIONS
                 *(.data .data.*)
         }
 
-        . = ALIGN(16);
+
+        .init : ALIGN(0x1000) {
+                __init_start = .;
+
+                __initparam_start = .;
+                KEEP(*(.init.initparam1))
+                __initparam1_end = .;
+                KEEP(*(.init.initparam6))
+                __initparam6_end = .;
+
+                __initcall_start = .;
+                KEEP(*(.init.initcall1))
+                __initcall1_end = .;
+                KEEP(*(.init.initcall6))
+                __initcall_end = .;
+        }
+        . = ALIGN(0x1000);
+        __init_end = .;
+
         __bss_start = .;
         .bss : {
                 *(.bss .bss.*)
