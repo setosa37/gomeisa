@@ -8,6 +8,7 @@
  * FDT_NOP
  * FDT_END_NODE
  * FDT_END
+ * FDT_ERR
  */
 
 /* from gomeisa/util.h
@@ -15,7 +16,32 @@
  * read_be32()
  */
 
-#define FDT_ERR UINT32_MAX
+uint32_t fdt_next_token(const void *fdt, uint32_t offset, uint32_t *newoffset)
+{
+  if (!fdt) { return FDT_END; }
+  uint32_t token = read_be32((char *)fdt + offset);
+  offset += 4;
+  switch(token)
+  {
+  case FDT_BEGIN_NODE:
+    while (*((char *)fdt + offset++) != '\0') {}
+    break;
+  case FDT_PROP:
+  {
+    uint32_t len = read_be32((char *)fdt + offset);
+    offset += len + 8;
+    break;
+  }
+  case FDT_END:
+  case FDT_END_NODE:
+  case FDT_NOP:
+    break;
+  default:
+    return FDT_END;
+  }
+  *newoffset = (offset + 3) & ~3;
+  return read_be32((char *)fdt + (*newoffset));
+}
 
 uint32_t fdt_next_node(const void *fdt, uint32_t offset, uint32_t *depth)
 {
@@ -23,42 +49,29 @@ uint32_t fdt_next_node(const void *fdt, uint32_t offset, uint32_t *depth)
   uint32_t token = read_be32((char *)fdt + offset);
   if (token != FDT_BEGIN_NODE) { return FDT_ERR; }
 
-  offset += 4;
-  while (*((char *)fdt + offset++) != '\0') {}
-  offset = (offset + 3) & ~3;
-  if (depth) { (*depth)++; }
-
+  uint32_t newoffset;
   while (1)
   {
-    token = read_be32((char *)fdt + offset);
-    offset += 4;
+    token = fdt_next_token(fdt, offset, &newoffset);
+    offset = newoffset + 4;
 
     switch(token)
     {
-    case FDT_PROP:
-    {
-      uint32_t len = read_be32((char *)fdt + offset);
-      offset += len + 8;
-      break;
-    }
-    case FDT_NOP:
-      break;
-    case FDT_BEGIN_NODE:
-      return offset - 4;
     case FDT_END_NODE:
       if (depth)
       {
-        if ((*depth) == 0) { return FDT_ERR; }
-        (*depth)--;
+        if (*depth) { (*depth)--; }
+        else { return FDT_ERR; }
       }
+    case FDT_PROP:
+    case FDT_NOP:
       break;
+    case FDT_BEGIN_NODE:
+      return newoffset;
     case FDT_END:
-      return FDT_ERR;
     default:
       return FDT_ERR;
     }
-
-    offset = (offset + 3) & ~3;
   }
 }
 
@@ -79,4 +92,40 @@ uint32_t fdt_first_subnode(const void *fdt, uint32_t offset)
   offset = fdt_next_node(fdt, offset, &depth);
   if (offset == FDT_ERR || depth != 1) { return FDT_ERR; }
   return offset;
+}
+
+void *fdt_get_property(const void *fdt, uint32_t offset, const char *name)
+{
+  if (!fdt) { return NULL; }
+  uint32_t token = read_be32((char *)fdt + offset);
+  if (token != FDT_BEGIN_NODE) { return NULL; }
+
+  uint32_t newoffset;
+  while (1)
+  {
+    token = fdt_next_token(fdt, offset, &newoffset);
+    offset = newoffset;
+
+    switch(token)
+    {
+    case FDT_PROP:
+    {
+      uint32_t namelen = read_be32((const char *)fdt + offset + 4);
+      uint32_t nameoff = read_be32((const char *)fdt + offset + 8);
+      if(kstrncmp(name, ((const char *)fdt + nameoff), (size_t)namelen) == 0)
+      {
+        return (const char *)fdt + offset + 12;
+      }
+      break;
+    }
+    case FDT_NOP:
+      break;
+    case FDT_BEGIN_NODE:
+    case FDT_END_NODE:
+    case FDT_END:
+    default:
+      return NULL;
+    }
+  }
+
 }

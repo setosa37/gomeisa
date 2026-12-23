@@ -267,7 +267,7 @@ int console_register(struct console *con)
   struct console *cur;
   list_for_each_entry(cur, &console_list, list)
   {
-    if (cur == con || kstrcmp(cur->name, con->name)) { return 0; }
+    if (cur == con || kstrcmp(cur->name, con->name) == 0) { return 0; }
   }
 
   INIT_LIST_HEAD(&con->list);

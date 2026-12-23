@@ -9,12 +9,16 @@
 #define FDT_NOP 0x00000004
 #define FDT_END 0x00000009
 
+#define FDT_ERR UINT32_MAX
+
+
 /* defined in lib/fdt.c */
 uint32_t fdt_next_node(const void *, uint32_t, uint32_t *);
 uint32_t fdt_next_subnode(const void *, uint32_t);
 uint32_t fdt_first_subnode(const void *, uint32_t);
+void *fdt_get_property(const void *, uint32_t, const char *);
 
 #define fdt_for_each_subnode(node, fdt, parent) \
-	for (node = fdt_first_subnode(fdt, parent); node >= 0; node = fdt_next_subnode(fdt, node))
+	for (node = fdt_first_subnode(fdt, parent); node != FDT_ERR; node = fdt_next_subnode(fdt, node))
 
 #endif

@@ -3,7 +3,10 @@
 
 #include "gomeisa/types.h"
 
-int kstrcmp(const char *, const char *); /* defined in lib/string.c */
+
+/* defined in lib/string.c */
+int kstrcmp(const char *, const char *);
+int kstrncmp(const char *, const char *, size_t);
 
 static inline uint32_t read_be32(const void *addr)
 {

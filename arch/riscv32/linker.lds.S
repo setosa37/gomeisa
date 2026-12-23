@@ -45,6 +45,7 @@ SECTIONS
                 __init_start = .;
                 
                 KEEP(*(.init.text))
+                . = ALIGN(4);
 
                 __initparam_start = .;
                 KEEP(*(.init.initparam1))

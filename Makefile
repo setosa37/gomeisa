@@ -13,7 +13,9 @@ CONFIGS ?= \
 	CONFIG_UART_BASE=0x10000000 \
 	CONFIG_KERNEL_STACK_SIZE=0x4000 \
 	CONFIG_CORE_MAX_COUNT=1 \
-	CONFIG_RV_BOOT_HARTID=0
+	CONFIG_RV_BOOT_HARTID=0 \
+	CONFIG_EARLY_CMDLINE_MAX_LEN 1024 \
+	CONFIG_EARLY_MEM_REGION_MAX_COUNT 16
 	
 ARCH ?= riscv32
 CROSS_COMPILE ?= riscv64-elf-
@@ -38,6 +40,7 @@ ASM_SRCS := $(filter-out $(LDS_SRC), $(wildcard arch/$(ARCH)/*.S))
 C_SRCS   :=	$(wildcard arch/$(ARCH)/*.c) \
 			$(wildcard kernel/*.c) \
 			$(wildcard drivers/*/*.c) \
+			$(wildcard drivers/*/*/*.c) \
 			$(wildcard lib/*.c)
 
 OBJS := $(patsubst %.S,$(OUTPUT_DIR)/%.S.o,$(ASM_SRCS)) \
