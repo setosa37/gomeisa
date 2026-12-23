@@ -86,10 +86,10 @@ void kmain(void)
   printk(" Boot CPU id : %u\n", boot_cpu_id);
   printk(" Firmware Info Physical Address : %x\n\n", firmware_info_pa);
 
-  do_early_initcalls();
-
-  cmdline_parse_early();
   firmware_parse_early();
+  cmdline_parse_early();
+  
+  do_early_initcalls();
 
   console_early_init();
 #ifdef ARCH_RV32

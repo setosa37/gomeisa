@@ -37,6 +37,8 @@ SECTIONS
         .init : ALIGN(0x1000) {
                 __init_start = .;
 
+                KEEP(*(.init.text))
+
                 __initparam_start = .;
                 KEEP(*(.init.initparam1))
                 __initparam1_end = .;

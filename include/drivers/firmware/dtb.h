@@ -1,0 +1,4 @@
+#ifndef _DRIVERS_FIRMWARE_DTB_H
+#define _DRIVERS_FIRMWARE_DTB_H
+
+#endif

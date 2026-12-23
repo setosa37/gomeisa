@@ -1,6 +1,8 @@
 #ifndef _GOMEISA_INIT_H
 #define _GOMEISA_INIT_H
 
+#define __init __attribute__((section(".init.text")))
+
 typedef int (*initcall_t)(void);
 
 #define __define_initcall(_fn, _id) \
