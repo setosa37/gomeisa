@@ -16,7 +16,7 @@
 uint32_t fdt_next_node(const void *, uint32_t, uint32_t *);
 uint32_t fdt_next_subnode(const void *, uint32_t);
 uint32_t fdt_first_subnode(const void *, uint32_t);
-void *fdt_get_property(const void *, uint32_t, const char *);
+const void *fdt_get_property(const void *, uint32_t, const char *, uint32_t *);
 
 #define fdt_for_each_subnode(node, fdt, parent) \
 	for (node = fdt_first_subnode(fdt, parent); node != FDT_ERR; node = fdt_next_subnode(fdt, node))

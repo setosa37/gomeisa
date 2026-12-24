@@ -49,11 +49,12 @@ uint32_t fdt_next_node(const void *fdt, uint32_t offset, uint32_t *depth)
   uint32_t token = read_be32((char *)fdt + offset);
   if (token != FDT_BEGIN_NODE) { return FDT_ERR; }
 
+  if (depth) { (*depth)++; }
   uint32_t newoffset;
   while (1)
   {
     token = fdt_next_token(fdt, offset, &newoffset);
-    offset = newoffset + 4;
+    offset = newoffset;
 
     switch(token)
     {
@@ -69,7 +70,6 @@ uint32_t fdt_next_node(const void *fdt, uint32_t offset, uint32_t *depth)
     case FDT_BEGIN_NODE:
       return newoffset;
     case FDT_END:
-    default:
       return FDT_ERR;
     }
   }
@@ -94,11 +94,12 @@ uint32_t fdt_first_subnode(const void *fdt, uint32_t offset)
   return offset;
 }
 
-void *fdt_get_property(const void *fdt, uint32_t offset, const char *name)
+const void *fdt_get_property(const void *fdt, uint32_t offset, const char *name, uint32_t *len)
 {
   if (!fdt) { return NULL; }
   uint32_t token = read_be32((char *)fdt + offset);
   if (token != FDT_BEGIN_NODE) { return NULL; }
+  uint32_t off_dt_strings = read_be32((char *)fdt + 0x0C);
 
   uint32_t newoffset;
   while (1)
@@ -110,10 +111,10 @@ void *fdt_get_property(const void *fdt, uint32_t offset, const char *name)
     {
     case FDT_PROP:
     {
-      uint32_t namelen = read_be32((const char *)fdt + offset + 4);
       uint32_t nameoff = read_be32((const char *)fdt + offset + 8);
-      if(kstrncmp(name, ((const char *)fdt + nameoff), (size_t)namelen) == 0)
+      if(kstrcmp(name, ((const char *)fdt + nameoff + off_dt_strings)) == 0)
       {
+        *len = read_be32((const char *)fdt + offset + 4);
         return (const char *)fdt + offset + 12;
       }
       break;
@@ -127,5 +128,4 @@ void *fdt_get_property(const void *fdt, uint32_t offset, const char *name)
       return NULL;
     }
   }
-
 }

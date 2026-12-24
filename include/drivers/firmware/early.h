@@ -25,7 +25,7 @@ struct early_mem_region
 
 struct early_boot_info
 {
-  struct early_mem_region mem_regions[CONFIG_MEM_REGION_MAX_COUNT];
+  struct early_mem_region mem_regions[CONFIG_EARLY_MEM_REGION_MAX_COUNT];
   uint16_t num_mem_regions;
 
   char cmdline[CONFIG_EARLY_CMDLINE_MAX_LEN];
