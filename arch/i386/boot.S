@@ -30,15 +30,20 @@
  */
 
 _start:
-        cli /* Interrupt mask */
+        cli /* prevent interrupt while booting */
+        cld /* for rep */
 
         /* stack initialize */
         movl $__stack_top, %esp
         xorl %ebp, %ebp
-
-        pushl %ebx /* firmware_info_pa */
-        pushl %eax /* multiboot magic : 0x2BADB002 */
         
+        /* Stack Alignment :D */
+        andl $-16, %esp
+        subl $8, %esp
+
+        pushl %ebx
+        pushl %eax
+
         /* rep stosl:
          * start at edi, for ecx times, store dword eax to edi
          */

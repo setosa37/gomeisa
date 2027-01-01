@@ -19,6 +19,7 @@ ENTRY(_start)
 SECTIONS
 {
         . = LOAD_OFFSET;
+        __kernel_start = .;
 
         .text : {
                 KEEP(*(.multiboot))
@@ -33,8 +34,28 @@ SECTIONS
         .data : {
                 *(.data .data.*)
         }
+        
+        .init : ALIGN(0x1000) {
+                __init_start = .;
 
-        . = ALIGN(16);
+                KEEP(*(.init.text))
+                . = ALIGN(4);
+
+                __initparam_start = .;
+                KEEP(*(.init.initparam1))
+                __initparam1_end = .;
+                KEEP(*(.init.initparam6))
+                __initparam6_end = .;
+
+                __initcall_start = .;
+                KEEP(*(.init.initcall1))
+                __initcall1_end = .;
+                KEEP(*(.init.initcall6))
+                __initcall_end = .;
+        }
+        . = ALIGN(0x1000);
+        __init_end = .;
+
         __bss_start = .;
         .bss : {
                 *(.bss .bss.*)
@@ -47,10 +68,5 @@ SECTIONS
         . += CONFIG_KERNEL_STACK_SIZE;
         __stack_top = .;
 
-        .initcall : ALIGN(4) {
-                __initcall_start = .;
-                KEEP(*(.initcall1.init))
-                KEEP(*(.initcall6.init))
-                __initcall_end = .;
-        }
+        __kernel_end = .;
 }

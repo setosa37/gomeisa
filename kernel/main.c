@@ -1,27 +1,42 @@
 #include "arch/boot.h"
 #include "kernel/printk.h"
+#include "kernel/boot_info.h"
+#include "drivers/firmware/boot.h"
 #include "gomeisa/init.h"
 #include "gomeisa/types.h"
+#include "gomeisa/version.h"
 
-/* from arch/boot.h:
+/* from arch/boot.h
  * boot_cpu_id
  * firmware_info_pa
  */
 
-/* from kernel/printk.h:
+/* from kernel/printk.h
  * printk_init()
- * printk()
+ * pr_notice()
  * console_register()
  * console_early_init()
  * console_init()
  */
 
-/* from gomeisa/init.h:
+/* from kernel/boot_info.h
+ * enum firmware_info_type
+ */
+
+/* from drivers/firmware/boot.h
+ * firmware_parse_early()
+ */
+
+/* from gomeisa/init.h
  * initcall_t
  */
 
-/* from gomeisa/types.h:
+/* from gomeisa/types.h
  * paddr_t
+ */
+
+/* from gomeisa/version.h
+ * kernel_banner
  */
 
 /* assumed context:
@@ -32,73 +47,49 @@
 /* STUB */
 static void cmdline_parse_early(void) {}
 
-/* STUB */
-#include "gomeisa/device.h"
-
-/* STUB */
-static struct device_resource early_uart_res[] =
- {
-  {
-#ifdef ARCH_RV32
-   .start = 0x10000000,
-   .end = 0x10000000 + 0x100 - 1,
-   .flags = DEVICE_IORESOURCE_MEM,
-#else
-   .start = 0x3F8,
-   .end = 0x3FF,
-   .flags = DEVICE_IORESOURCE_PIO,
-#endif
-  }
- };
-
-/* STUB */
-static struct device early_uart_dev =
- {
-  .name = "ns16550a",
-  .num_resources = 1,
-  .resource = early_uart_res,
- };
-
-/* STUB */
-static void firmware_parse_early(void)
-{
- device_register(&early_uart_dev);
-}
-
-/* defined in arch/ * /linker.lds.S */
+/* defined in arch/ARCH/linker.lds.S */
 extern initcall_t __initcall_start[];
-extern initcall_t __initcall_end[];
+extern initcall_t __initcall1_end[];
 
-/* defined in arch/ * /setup.c */
+/* defined in arch/ARCH/setup.c */
 extern uint32_t boot_cpu_id;
 extern paddr_t firmware_info_pa;
 
 void do_early_initcalls(void)
 {
- for (initcall_t *fn = __initcall_start; fn < __initcall_end; fn++) { (*fn)(); }
+ for (initcall_t *fn = __initcall_start; fn < __initcall1_end; fn++) { (*fn)(); }
 }
 
-/* Called by arch/ * /setup.c */
+/* Called by arch/ARCH/setup.c */
 void kmain(void)
 {
   printk_init();
-  printk("Hello, World!\n");
+  pr_notice("\n%s\n", kernel_banner);
+  pr_notice("Boot CPU id : %u\n", boot_cpu_id);
+  pr_notice("Firmware Info Physical Address : %x\n", firmware_info_pa);
 
-  do_early_initcalls(); /* defined in kernel/device.c */
+  /* STUB */
+  #ifdef ARCH_RV32
+  enum firmware_info_type firmware_info_type = FIRMWARE_INFO_DTB;
+  #else
+  enum firmware_info_type firmware_info_type = FIRMWARE_INFO_ACPI;
+  #endif
 
+  firmware_parse_early(firmware_info_pa, firmware_info_type);
   cmdline_parse_early();
-  firmware_parse_early();
+  
+  do_early_initcalls();
 
   console_early_init();
-
-  printk("\n Gomeisa \n");
-  printk(" Boot CPU id : %u\n ", boot_cpu_id);
 #ifdef ARCH_RV32
-  printk("[TEST] RV32 S-Mode ecall\n");
-  __asm__ volatile("ecall");
-  printk("[TEST] Returned from ecall trap! \n");
+  pr_notice("[TEST] RV32 illegal instruction\n");
+  __asm__ volatile(".word 0x00000000");
+  pr_notice("[TEST] Returned from trap! :D\n");
   while (1) { __asm__ volatile("wfi"); }
 #else
-  while (1) { __asm__ volatile("hlt"); }
+  pr_notice("[TEST] i386 Breakpoint Trap\n");
+  __asm__ volatile("int $3");
+  pr_notice("[TEST] Returned from Breakpoint Trap! :D\n");
+  while (1) { __asm__ volatile("cli; hlt"); }
 #endif
 }

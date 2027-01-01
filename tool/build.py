@@ -1,16 +1,35 @@
 #!/usr/bin/env python3
+from pathlib import Path
 import argparse
-import json
+import tomllib
 import subprocess
 import sys
 
+
+local_dir = Path(__file__).resolve().parent;
+makefile_dir = local_dir.parent;
+
 def check_environment(arch: str, preset: dict, targets: list) -> None:
-    cc = f"{preset.get('CROSS_COMPILE', '')}gcc"
-    qemu = preset.get("QEMU", f"qemu-system-{arch}");
+    check_target = [];
+    cross_compile = preset.get("CROSS_COMPILE", "");
+    cc      = cross_compile + "gcc";
+    cpp     = cross_compile + "cpp";
+    ld      = cross_compile + "ld";
+    objcopy = cross_compile + "objcopy";
+    objdump = cross_compile + "objdump";
+    size    = cross_compile + "size";
+    qemu    = preset.get("QEMU", f"qemu-system-{arch}");
 
-    check_target = [(cc, "-v")];
-    if ("run" in targets): check_target.append((qemu, "-version"));
-
+    if   ("disasm" in targets): check_target.append((objdump, "--version"));
+    elif ("run"    in targets): check_target.append((qemu,    "-version"));
+    elif ("size"   in targets): check_target.append((size,    "--version"));
+    elif ("clean"  in targets): pass;
+    else:
+        check_target.append((cc, "--version"));
+        check_target.append((cpp, "--version"));
+        check_target.append((ld, "--version"));
+        check_target.append((objcopy, "--version"));
+    
     for tool, flag in check_target:
         check_res = False;
         try:
@@ -32,8 +51,8 @@ def check_environment(arch: str, preset: dict, targets: list) -> None:
             print(f"\"{tool}\" is ready.");
 
 def main() -> None:
-    with open("./makefile_preset.json", "r", encoding="utf-8") as f:
-        arg_presets = json.load(f);
+    with open(local_dir/"makefile_preset.toml", "rb") as f:
+        arg_presets = tomllib.load(f);
     
     parser = argparse.ArgumentParser(description="Makefile helper script");
     parser.add_argument("arch", choices=arg_presets.keys(), help="target architecture");
@@ -53,7 +72,7 @@ def main() -> None:
     check_environment(args.arch, preset, extra_args);
     
     make_cmd = ["make", *(f"{k}={v}" for k, v in preset.items()), *extra_args];
-    sys.exit(subprocess.run(make_cmd, check=False).returncode);
+    sys.exit(subprocess.run(make_cmd, cwd=makefile_dir, check=False).returncode);
 
 if (__name__ == "__main__"):
     main();

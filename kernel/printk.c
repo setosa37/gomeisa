@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "gomeisa/list.h"
-#include "gomeisa/util.h"
+#include "lib/string.h"
 #include "kernel/console.h"
 #include "kernel/printk.h"
 #include "generated/kconfig.h"
@@ -15,8 +15,8 @@
  * list_for_each_entry()
  */
 
-/* from gomeisa/util.h:
- * kstrcmp()
+/* from lib/string.h:
+ * strcmp()
  */
 
 /* from kernel/console.h:
@@ -36,6 +36,7 @@
  * console_unregister()
  * console_early_init()
  * console_init()
+ * log_record_header
  */
 
 /* from generated/kconfig.h:
@@ -54,7 +55,6 @@ static LIST_HEAD(console_list);
 static char __log_buf[__LOG_BUF_SIZE]; /* __log_buf is ring buffer */
 static uint32_t log_head = 0; /* index to write */
 static uint32_t log_full = 0; /* if log ring buffer is full */
-// static int console_initialized = 0;
 
 static void emit_str(char *s, unsigned len)
 {
@@ -70,7 +70,7 @@ static void emit_str(char *s, unsigned len)
   }
 }
 
-static void log_str(char *s, unsigned len)
+static void log_str(int log_level, char *s, unsigned len)
 {
   for (unsigned i = 0; i < len; i++)
   {
@@ -83,7 +83,7 @@ static void log_str(char *s, unsigned len)
 
 static int printk_parser(char *, uint16_t, const char *, va_list);
 
-void printk(const char *fmt, ...)
+void printk(int log_level, const char *fmt, ...)
 {
   va_list ap;
   char buf[512];
@@ -94,7 +94,7 @@ void printk(const char *fmt, ...)
   va_end(ap);
 
   if (n < 0) { return; }
-  log_str(buf, n);
+  log_str(log_level, buf, n);
 }
 
 /* return writed bytes */
@@ -267,7 +267,7 @@ int console_register(struct console *con)
   struct console *cur;
   list_for_each_entry(cur, &console_list, list)
   {
-    if (cur == con || kstrcmp(cur->name, con->name)) { return 0; }
+    if (cur == con || strcmp(cur->name, con->name) == 0) { return 0; }
   }
 
   INIT_LIST_HEAD(&con->list);

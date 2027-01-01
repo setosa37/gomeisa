@@ -7,15 +7,10 @@ PATCH_VERSION = 0
 PRE_RELEASE = alpha1
 KERNEL_NAME = gomeisa-$(MAJOR_VERSION).$(MINOR_VERSION).$(PATCH_VERSION)$(if $(PRE_RELEASE),-$(PRE_RELEASE))
 
-CONFIGS ?= \
-	ARCH_RV32 \
-	CONFIG_PHYS_RAM_BASE=0x80000000 \
-	CONFIG_UART_BASE=0x10000000 \
-	CONFIG_KERNEL_STACK_SIZE=0x4000 \
-	CONFIG_RV_BOOT_HARTID=0
-	
-ARCH ?= riscv32
-CROSS_COMPILE ?= riscv64-elf-
+CONFIGS ?=
+
+ARCH ?= 
+CROSS_COMPILE ?= 
 QEMU ?= qemu-system-$(ARCH)
 CC := $(CROSS_COMPILE)gcc
 CPP := $(CROSS_COMPILE)cpp
@@ -37,6 +32,7 @@ ASM_SRCS := $(filter-out $(LDS_SRC), $(wildcard arch/$(ARCH)/*.S))
 C_SRCS   :=	$(wildcard arch/$(ARCH)/*.c) \
 			$(wildcard kernel/*.c) \
 			$(wildcard drivers/*/*.c) \
+			$(wildcard drivers/*/*/*.c) \
 			$(wildcard lib/*.c)
 
 OBJS := $(patsubst %.S,$(OUTPUT_DIR)/%.S.o,$(ASM_SRCS)) \
@@ -48,8 +44,8 @@ WNO_FLAGS := $(if $(filter 1,$(WNO_UNUSED)),-Wno-unused-function -Wno-unused-par
 
 INCLUDEFLAGS := -Iinclude -Iarch/$(ARCH)/include -I$(OUTPUT_DIR)/include -include $(KCONFIG_H)
 CPPFLAGS := $(INCLUDEFLAGS) -MMD -MP
-ARCHFLAGS ?= -march=rv32imac_zicsr_zifencei -mabi=ilp32
-LDMACHINE ?= elf32lriscv
+ARCHFLAGS ?= 
+LDMACHINE ?= 
 CFLAGS ?= -fno-pic
 QEMUFLAGS ?= virt -m 128M -nographic -bios none -kernel
 LDFLAGS := -m $(LDMACHINE) -T $(LDS_GEN) -Map=$(TARGET_MAP)
@@ -79,6 +75,7 @@ $(KCONFIG_H): Makefile | $(OUTPUT_DIR)
 	@echo "#define __GENERATED_KCONFIG_H" >> $@
 	@$(foreach cfg,$(CONFIGS), \
 		echo "#define $(subst =, ,$(cfg))" >> $@;)
+	@echo "#define CONFIG_KERNEL_NAME \"$(KERNEL_NAME)\"" >> $@
 	@echo "#endif" >> $@
 run: $(TARGET_ELF)
 	$(QEMU) -machine $(QEMUFLAGS) $(TARGET_ELF)

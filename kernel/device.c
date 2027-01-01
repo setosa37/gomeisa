@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include "gomeisa/device.h"
-#include "gomeisa/util.h"
+#include "lib/string.h"
 #include "gomeisa/list.h"
 #include "generated/kconfig.h"
 
@@ -9,8 +9,8 @@
  * struct device_driver
  */
 
-/* from gomeisa/util.h:
- * kstrcmp()
+/* from lib/string.h:
+ * strcmp()
  */
 
 /* from gomeisa/list.h:
@@ -30,7 +30,7 @@ static LIST_HEAD(driver_list);
 static int device_match(struct device *dev, struct device_driver *drv)
 {
   /* TODO: extend device_match to use vendor id, etc */
-  return (kstrcmp(dev->name, drv->name) == 0);
+  return (strcmp(dev->name, drv->name) == 0);
 }
 
 static int device_bind(struct device *dev, struct device_driver *drv)

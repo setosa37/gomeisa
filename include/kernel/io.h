@@ -1,7 +1,7 @@
 #ifndef _KERNEL_IO_H
 #define _KERNEL_IO_H
 
-#include "asm/io.h" /* arch/ * /include/asm/io.h */
+#include "asm/io.h" /* arch/ARCH/include/asm/io.h */
 #include "gomeisa/types.h"
 
 /* from gomeisa/types.h:

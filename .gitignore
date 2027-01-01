@@ -1,3 +1,4 @@
 .clangd
 build/
 dev-notes/
+compile_commands.json
