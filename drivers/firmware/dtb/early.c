@@ -402,7 +402,7 @@ void dtb_early_reserve_self_and_fdt(const void *fdt, struct mem_region *mem_regi
     extern char __kernel_start[];
     extern char __kernel_end[];
     
-    uint64_t addr = (uint64_t)__kernel_start, end = (uint64_t)__kernel_end;
+    uint64_t addr = (uint64_t)(uintptr_t)__kernel_start, end = (uint64_t)(uintptr_t)__kernel_end;
     uint64_t size = end - addr;
     
     do {
