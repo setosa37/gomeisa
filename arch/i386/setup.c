@@ -19,6 +19,7 @@
  * gdt_init()
  * gdt_load()
  * idt_init()
+ * idt_load()
  */
 
 /* assumed context:
@@ -55,6 +56,7 @@ void setup(uint32_t magic, paddr_t mbi_pa)
   gdt_init((uint16_t)boot_cpu_id);
   gdt_load((uint16_t)boot_cpu_id);
   idt_init();
+  idt_load();
 
   kmain();
 }

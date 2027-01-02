@@ -150,6 +150,21 @@ static inline void idt_gate(uint8_t idx, uint16_t selector, vaddr_t handler, uin
 
 extern uint32_t isr_table[256]; /* defined in arch/i386/isr.S */
 
+void idt_load()
+{
+    struct idt_ptr idtr =
+    {
+        .base = (uint32_t)&idt[0],
+        .limit = sizeof(idt) - 1,
+    };
+    __asm__ volatile (
+        "lidt (%0)"
+        :
+        : "r"(&idtr)
+        : "memory"
+    );
+}
+
 void idt_init(void)
 {
     for (uint16_t i = 0; i < 256; i++)

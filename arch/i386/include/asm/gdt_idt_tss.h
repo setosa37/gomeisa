@@ -12,6 +12,7 @@ void tss_init(vaddr_t);
 void gdt_init(uint16_t);
 void gdt_load(uint16_t);
 void idt_init(void);
+void idt_load(void);
 static inline void tss_set_esp(uint16_t, vaddr_t);
 
 #endif

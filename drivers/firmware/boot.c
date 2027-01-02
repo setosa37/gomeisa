@@ -290,7 +290,7 @@ void reserve_self_and_tables(struct mem_region *mem_regions, uint16_t *region_co
     uint64_t end = addr + size;
 
     if (addr > UINT32_MAX) { continue; }
-    if (end  > UINT32_MAX) { /* STUB: Panic here */ continue; }
+    if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
     if (table->memtype == MEM_RESERVED)
     {
       addr =  addr             & ~(uint64_t)PAGE_MASK;

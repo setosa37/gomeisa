@@ -57,7 +57,7 @@ void multiboot1_mbi_early_scan_usable_memory(const struct multiboot1_info *mbi, 
       uint64_t end = addr + size;
       
       if (addr > UINT32_MAX) { continue; }
-      if (end > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
+      if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
       addr = (addr + PAGE_MASK) & ~(uint64_t)PAGE_MASK;
       end  =  end               & ~(uint64_t)PAGE_MASK;
       
@@ -91,7 +91,7 @@ void multiboot1_mbi_early_scan_usable_memory(const struct multiboot1_info *mbi, 
       uint64_t end = addr + size;
       
       if (addr > UINT32_MAX) { continue; }
-      if (end > UINT32_MAX) { /* STUB: Panic here */ continue; }
+      if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
       if (mem_type == MEM_RESERVED)
       {
         addr =  addr              & ~(uint64_t)PAGE_MASK;
