@@ -51,6 +51,7 @@ QEMUFLAGS ?= virt -m 128M -nographic -bios none -kernel
 LDFLAGS := -m $(LDMACHINE) -T $(LDS_GEN) -Map=$(TARGET_MAP)
 ASFLAGS := $(ARCHFLAGS) $(CPPFLAGS)
 KCFLAGS := -std=c99 -nostdlib -ffreestanding -fno-builtin -Wall -Wextra -Werror $(WNO_FLAGS) $(CFLAGS) $(ARCHFLAGS) $(CPPFLAGS)
+$(OUTPUT_DIR)/lib/%.o: KCFLAGS += -fno-tree-loop-distribute-patterns
 
 .PHONY: all clean disasm size run
 

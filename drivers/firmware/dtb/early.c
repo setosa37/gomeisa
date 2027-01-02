@@ -4,6 +4,7 @@
 #include "gomeisa/util.h"
 #include "gomeisa/types.h"
 #include "drivers/firmware/dtb.h"
+#include "drivers/firmware/boot.h"
 #include "kernel/boot_info.h"
 #include "generated/kconfig.h"
 
@@ -27,10 +28,16 @@
  * paddr_t
  */
 
+/* from drivers/firmware/boot.h
+ * mem_region_insert()
+ * reserve_self_and_table()
+ */
+
 /* from kernel/boot_info.h
- * mem_type
- * mem_region
- * early_boot_info
+ * enum mem_type
+ * struct mem_region
+ * struct early_boot_info
+ * struct mem_reservation_table
  */
 
 /* from generated/kconfig.h
@@ -39,23 +46,7 @@
 
 #define PAGE_SIZE 0x1000
 #define PAGE_MASK 0x0FFF
-
-#define INSERTION(arr, n, count, target)            \
-do {                                                \
-  uint32_t _i = (count);                            \
-  while (_i --> (n)) { (arr)[_i + 1] = (arr)[_i]; } \
-  (count)++; (arr)[(n)] = (target);                 \
-} while (0)
-
-#define REMOVE(arr, n, count)                             \
-do {                                                      \
-  if ((count)) {                                          \
-    uint32_t _i = (n);                                    \
-    while (++_i < (count)) { (arr)[_i - 1] = (arr)[_i]; } \
-    (count)--;                                            \
-  }                                                       \
-} while (0)
-
+ 
 void dtb_early_scan_chosen(const void *fdt, char *cmdline)
 {
   uint32_t node = fdt_path_offset_namelen(fdt, "/chosen", sizeof("/chosen") - 1);
@@ -71,7 +62,7 @@ void dtb_early_scan_chosen(const void *fdt, char *cmdline)
   /* TODO: support CONFIG_CMDLINE */
 }
 
-void dtb_early_scan_usable_memory(const char *fdt, struct mem_region *mem_regions, uint32_t addr_cells, uint32_t size_cells, uint32_t root_node, uint16_t *region_count)
+void dtb_early_scan_usable_memory(const void *fdt, struct mem_region *mem_regions, uint32_t addr_cells, uint32_t size_cells, uint32_t root_node, uint16_t *region_count)
 {
   uint32_t node;
   fdt_for_each_subnode(node, fdt, root_node)
@@ -117,182 +108,10 @@ void dtb_early_scan_usable_memory(const char *fdt, struct mem_region *mem_region
         .size = (uint32_t)(end - addr),
         .memtype = MEM_USABLE,
       };
-      
-      uint32_t cur = 0;
-      while (cur < *region_count && mem_regions[cur].base < mem_region.base) { cur++; }
-      if(cur > 0)
-      {
-        uint64_t prev_end = (uint64_t)mem_regions[cur - 1].base + (uint64_t)mem_regions[cur - 1].size;
-        if (prev_end >= mem_region.base)
-        {
-          uint64_t new_end = (uint64_t)mem_region.base + (uint64_t)mem_region.size;
-          new_end = (prev_end > new_end) ? prev_end : new_end;
-        if (new_end >= UINT32_MAX) { new_end = UINT32_MAX + 1ULL - PAGE_SIZE; }
-          mem_region.base = mem_regions[cur - 1].base;
-          mem_region.size = (uint32_t)(new_end - mem_region.base);
-          cur--;
-          REMOVE(mem_regions, cur, *region_count);
-        }
-      }
 
-      while (cur < *region_count)
-      {
-        uint64_t new_end = (uint64_t)mem_region.base + (uint64_t)mem_region.size;
-        if (new_end < mem_regions[cur].base) { break; }
-        uint64_t next_end = (uint64_t)mem_regions[cur].base + (uint64_t)mem_regions[cur].size;
-        new_end = (next_end > new_end) ? next_end : new_end;
-        if (new_end >= UINT32_MAX) { new_end = UINT32_MAX + 1ULL - PAGE_SIZE; }
-        mem_region.size = (uint32_t)(new_end - mem_region.base);
-        REMOVE(mem_regions, cur, *region_count);
-      }
-      
-      while (*region_count >= CONFIG_EARLY_MEM_REGION_MAX_COUNT)
-      {
-        uint64_t min_size = mem_region.size;
-        int32_t min_idx = -1;
-        for (uint32_t i = 0; i < *region_count; i++)
-        {
-          if (mem_regions[i].size < min_size)
-          {
-            min_size = mem_regions[i].size;
-            min_idx = (int32_t)i;
-          }
-        }
-        
-        if (min_idx >= 0)
-        {
-          REMOVE(mem_regions, min_idx, *region_count);
-          if ((uint32_t)min_idx < cur) { cur--; }
-        }
-        else { goto REGION_DROP; }
-      }
-
-      INSERTION(mem_regions, cur, *region_count, mem_region);
-      REGION_DROP:;
+      mem_region_insert(mem_regions, mem_region, region_count);
     }
   }
-}
-
-void mem_region_insert_above_usable(struct mem_region *mem_regions, struct mem_region new_reg, uint16_t *region_count)
-{
-  if (new_reg.size == 0) { return; }
-  while (*region_count > CONFIG_EARLY_MEM_REGION_MAX_COUNT - 2)
-  {
-    uint64_t min_size = UINT64_MAX;
-    uint32_t min_idx, usable_count = 0;
-    for (uint32_t i = 0; i < *region_count; i++)
-    {
-      if (mem_regions[i].memtype == MEM_USABLE)
-      {
-        if (mem_regions[i].size < min_size)
-        {
-          min_size = mem_regions[i].size;
-          min_idx = i;
-        }
-        usable_count++;
-      }
-    }
-    if (usable_count > 1) { REMOVE(mem_regions, min_idx, *region_count); }
-    else { /* STUB: Panic here */ return; }
-  }
-
-  uint64_t r_start = new_reg.base;
-  uint64_t r_end = r_start + new_reg.size;
-  uint32_t cur = 0;
-
-  while (cur < *region_count)
-  {
-    uint64_t c_start = mem_regions[cur].base;
-    uint64_t c_end   = c_start + mem_regions[cur].size;
-
-    if (c_end < r_start)
-    {
-      cur++;
-      continue;
-    }
-    if (c_start > r_end) { break; }
-
-    if (mem_regions[cur].memtype == new_reg.memtype)
-    {
-      if (c_start < r_start) { r_start = c_start; }
-      if (c_end   > r_end  ) { r_end   = c_end  ; }
-      REMOVE(mem_regions, cur, *region_count);
-      continue;
-    }
-
-    if (c_end == r_start)
-    {
-      cur++;
-      continue;
-    }
-    if (c_start == r_end) { goto MAIN_BREAK; }
-
-    int state = (!!(c_start < r_start) << 1) | !!(c_end > r_end);
-    if (mem_regions[cur].memtype < new_reg.memtype)
-    {
-      switch (state)
-      {
-      case 0:
-        REMOVE(mem_regions, cur, *region_count);
-        break;
-      case 1:
-        mem_regions[cur].base = (uint32_t)r_end;
-        mem_regions[cur].size = (uint32_t)(c_end - r_end);
-        goto MAIN_BREAK;
-      case 2:
-        mem_regions[cur].size = (uint32_t)(r_start - c_start);
-        cur++;
-        break;
-      case 3: {
-        struct mem_region right_reg =
-        {
-          .base = (uint32_t)r_end,
-          .size = (uint32_t)(c_end - r_end),
-          .memtype = mem_regions[cur].memtype,
-        };
-        mem_regions[cur].size = (uint32_t)(r_start - c_start);
-        cur++;
-        INSERTION(mem_regions, cur, *region_count, right_reg);
-        goto MAIN_BREAK;
-      }
-      }
-    }
-    else
-    {
-      switch (state)
-      {
-      case 0: {
-        struct mem_region left_reg =
-        {
-          .base = (uint32_t)r_start,
-          .size = (uint32_t)(c_start - r_start),
-          .memtype = new_reg.memtype,
-        };
-        mem_region_insert_above_usable(mem_regions, left_reg, region_count);
-        r_start = c_end;
-        cur = 0;
-        break;
-      }
-      case 1:
-        r_end = c_start;
-        goto MAIN_BREAK;
-      case 2:
-        r_start = c_end;
-        cur++;
-        break;
-      case 3:
-        return;
-      }
-    }
-  }
-  MAIN_BREAK:;
-
-  if (r_end <= r_start) { return; }
-  if (r_end - r_start > UINT32_MAX) { /* STUB: Panic here */ return; }
-
-  new_reg.base = (uint32_t)r_start;
-  new_reg.size = (uint32_t)(r_end - r_start);
-  INSERTION(mem_regions, cur, *region_count, new_reg);
 }
 
 void dtb_early_scan_rsvmap(const void *fdt, struct mem_region *mem_regions, uint16_t *region_count)
@@ -319,7 +138,7 @@ void dtb_early_scan_rsvmap(const void *fdt, struct mem_region *mem_regions, uint
     end = addr + size;
     
     if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
-    addr = addr              & ~(uint64_t)PAGE_MASK;
+    addr =  addr             & ~(uint64_t)PAGE_MASK;
     end  = (end + PAGE_MASK) & ~(uint64_t)PAGE_MASK;
 
     if (end - addr > UINT32_MAX) { /* STUB: Panic here */ continue; }
@@ -331,7 +150,7 @@ void dtb_early_scan_rsvmap(const void *fdt, struct mem_region *mem_regions, uint
       .memtype = MEM_RESERVED,
     };
     
-    mem_region_insert_above_usable(mem_regions, mem_region, region_count);
+    mem_region_insert(mem_regions, mem_region, region_count);
   }
 }
 
@@ -379,7 +198,7 @@ void dtb_early_scan_reserved_memory(const void *fdt, struct mem_region *mem_regi
 
       if (addr > UINT32_MAX) { continue; }
       if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
-      addr = addr              & ~(uint64_t)PAGE_MASK;
+      addr =  addr             & ~(uint64_t)PAGE_MASK;
       end  = (end + PAGE_MASK) & ~(uint64_t)PAGE_MASK;
       
       if (end - addr > UINT32_MAX) { /* STUB: Panic here */ continue; }
@@ -391,56 +210,9 @@ void dtb_early_scan_reserved_memory(const void *fdt, struct mem_region *mem_regi
         .memtype = MEM_RESERVED,
       };
 
-      mem_region_insert_above_usable(mem_regions, mem_region, region_count);
+      mem_region_insert(mem_regions, mem_region, region_count);
     }
   }
-}
-
-void dtb_early_reserve_self_and_fdt(const void *fdt, struct mem_region *mem_regions, uint16_t *region_count)
-{
-    /* defined in arch/ARCH/linker.lds.S */
-    extern char __kernel_start[];
-    extern char __kernel_end[];
-    
-    uint64_t addr = (uint64_t)(uintptr_t)__kernel_start, end = (uint64_t)(uintptr_t)__kernel_end;
-    uint64_t size = end - addr;
-    
-    do {
-    if (size == 0 || addr > UINT64_MAX - size) { break; }
-    end = addr + size;
-
-    if (addr > UINT32_MAX) { break; }
-    if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
-
-    addr = addr              & ~(uint64_t)PAGE_MASK;
-    end  = (end + PAGE_MASK) & ~(uint64_t)PAGE_MASK;
-    
-    if (end - addr > UINT32_MAX) { /* STUB: Panic here */ break; }
-    struct mem_region mem_region =
-    {
-      .base = (uint32_t)addr,
-      .size = (uint32_t)(end - addr),
-      .memtype = MEM_RESERVED,
-    };
-    
-    mem_region_insert_above_usable(mem_regions, mem_region, region_count);
-    } while (0);
-
-    addr = (uint32_t)fdt; size = fdt_header.totalsize;
-    if (size == 0 || addr > UINT64_MAX - size) { return; }
-    end = addr + size;
-
-    if (addr > UINT32_MAX) { return; }
-    if (end  > UINT32_MAX) { end = UINT32_MAX + 1ULL; }
-    if (end - addr > UINT32_MAX) { /* STUB: Panic here */ return; }
-    struct mem_region mem_region =
-    {
-      .base = (uint32_t)addr,
-      .size = (uint32_t)(end - addr),
-      .memtype = MEM_RECLAIMABLE,
-    };
-    
-    mem_region_insert_above_usable(mem_regions, mem_region, region_count);
 }
 
 void dtb_early_scan_memory(const void *fdt, struct mem_region *mem_regions, uint16_t *num_mem_regions)
@@ -459,7 +231,15 @@ void dtb_early_scan_memory(const void *fdt, struct mem_region *mem_regions, uint
   dtb_early_scan_usable_memory(fdt, mem_regions, addr_cells, size_cells, root_node, num_mem_regions);
   dtb_early_scan_rsvmap(fdt, mem_regions, num_mem_regions);
   dtb_early_scan_reserved_memory(fdt, mem_regions, addr_cells, size_cells, num_mem_regions);
-  dtb_early_reserve_self_and_fdt(fdt, mem_regions, num_mem_regions);
+
+  struct mem_reservation_table fdt_reservation =
+  {
+    .base = (uint64_t)(uintptr_t)fdt,
+    .size = (uint64_t)fdt_header.totalsize,
+    .memtype = MEM_RECLAIMABLE,
+    .next = NULL,
+  };
+  reserve_self_and_tables(mem_regions, num_mem_regions, &fdt_reservation);
 }
 
 int dtb_early_scan(struct early_boot_info *early_boot_info, const void *dtb_base)

@@ -4,7 +4,7 @@ OUTPUT_DIR = "build/riscv32"
 CROSS_COMPILE = "riscv64-elf-"
 ARCHFLAGS = "-march=rv32imac_zicsr_zifencei -mabi=ilp32"
 LDMACHINE = "elf32lriscv"
-CFLAGS = "-fno-pic"
+CFLAGS = "-O2 -fno-pic"
 QEMUFLAGS = "virt -m 128M -nographic -kernel"
 CONFIGS = """\
 ARCH_RV32 \
@@ -24,7 +24,7 @@ OUTPUT_DIR = "build/i386"
 CROSS_COMPILE = "i386-elf-"
 ARCHFLAGS = "-march=i686"
 LDMACHINE = "elf_i386"
-CFLAGS = "-fno-pic"
+CFLAGS = "-O2 -fno-pic"
 QEMUFLAGS = "pc -m 128M -nographic -kernel"
 CONFIGS = """\
 ARCH_I386 \

@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <stdint.h>
 #include "lib/string.h"
 
 int strcmp(const char *s1, const char *s2)
@@ -79,4 +80,36 @@ void *memchr(const void *s, int c, size_t n)
     ptr++;
   }
   return NULL;
+}
+
+void *memcpy(void *dest, const void *src, size_t count)
+{
+  char *d = (char *)dest;
+  const char *s = (const char *)src;
+  for (size_t i = 0; i < count; i++) { d[count] = s[count]; }
+  return dest;
+}
+
+void *memset(void *dest, int c, size_t n)
+{
+  unsigned char *d = (unsigned char *)dest;
+  unsigned char s = (unsigned char)c;
+  while (n --> 0) { d[n] = s; }
+  return dest;
+}
+
+void *memmove(void *dest, const void *src, size_t count)
+{
+  if (dest == src) { return dest; }
+  char *d = (char *)dest;
+  const char *s = (const char *)src;
+  if ((uintptr_t)s < (uintptr_t)d && (uintptr_t)d < (uintptr_t)s + count)
+  {
+    while (count --> 0) { d[count] = s[count]; }
+  }
+  else
+  {
+    for (size_t i = 0; i < count; i++) { d[i] = s[i]; }
+  }
+  return dest;
 }
